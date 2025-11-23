@@ -89,6 +89,7 @@ def sync_time_once():
     write_log(s)
     led.value(0)
 
+
 async def sync_time():
     while True:
         await asyncio.sleep(ntp_interval_sec)
