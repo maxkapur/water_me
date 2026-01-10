@@ -5,6 +5,9 @@ import network
 from credentials import ssid, password
 import ntptime
 
+from microdot import Microdot, Response
+
+
 logpath = "log.csv"
 datapath = "data.csv"
 
@@ -17,7 +20,7 @@ async def main():
     await connect_wifi()
 
     sync_time_once()
-    asyncio.create_task(sync_time())
+    sync_time_task = asyncio.create_task(sync_time())
 
     moisture_sensor = MoistureSensor("GP26", 43400, 13200)
     col_headers = ",".join(
@@ -43,9 +46,17 @@ async def main():
         with open(datapath, "w") as f:
             f.write(col_headers + "\n")
 
-    while True:
-        print(moisture_sensor.log_moisture())
-        await asyncio.sleep(poll_interval_sec)
+    poll_moisture_task = asyncio.create_task(moisture_sensor.poll_moisture())
+
+    app = make_app()
+    server_task = asyncio.create_task(app.start_server())
+    s = "Server started on default port (5000)"
+    print(s)
+    write_log(s)
+
+    await sync_time_task
+    await poll_moisture_task
+    await server_task
 
 
 async def connect_wifi():
@@ -130,6 +141,45 @@ class MoistureSensor:
         s = f"{self.pin},{raw_value},{scaled_value},{year},{month},{mday},{hour},{minute},{second}"
         write_data(s)
         return s
+
+    async def poll_moisture(self):
+        while True:
+            print(self.log_moisture())
+            await asyncio.sleep(poll_interval_sec)
+
+
+def make_app():
+    app = Microdot()
+
+    @app.get("/data")
+    async def get_data(request):
+        try:
+            resp = Response.send_file(datapath)
+        except OSError:
+            s = f"Failed to fulfill GET request: {request.path}"
+            print(s)
+            write_log(s)
+            return "Log unavailable", 500
+        s = f"Answered GET request: {request.path}"
+        print(s)
+        write_log(s)
+        return resp
+
+    @app.get("/log")
+    async def get_log(request):
+        try:
+            resp = Response.send_file(logpath)
+        except OSError:
+            s = f"Failed to fulfill GET request: {request.path}"
+            print(s)
+            write_log(s)
+            return "Log unavailable", 500
+        s = f"Answered GET request: {request.path}"
+        print(s)
+        write_log(s)
+        return resp
+
+    return app
 
 
 if __name__ == "__main__":

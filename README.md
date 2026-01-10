@@ -22,6 +22,9 @@ without jabbing holes in my home firewall 😅
    [Raspberry Pi Pico extension](https://marketplace.visualstudio.com/items?itemName=raspberry-pi.raspberry-pi-pico)
    for VS Code
 1. Copy `*.py` to the Pico
-2. Modify `credentials.py` with valid WiFi credentials.
-3. Place sensor in plant
-4. Bob's your uncle
+2. Copy
+   [microdot.py](https://github.com/miguelgrinberg/microdot/blob/286eacd6685b6c58efce606a61cd29efbf7f938d/src/microdot/microdot.py)
+   to the Pico
+3. Modify `credentials.py` with valid WiFi credentials.
+4. Place sensor in plant
+5. Bob's your uncle
