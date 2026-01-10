@@ -51,13 +51,13 @@ async def main():
 async def connect_wifi():
     # Seems to need a bit of time
     await asyncio.sleep(2)
-    for _ in range(4):
+    for _ in range(10):
         led.value(1)
         wlan = network.WLAN(network.STA_IF)
         wlan.active(True)
         wlan.connect(ssid, password)
 
-        if wlan.status() == 3:
+        if wlan.isconnected():
             ip = wlan.ifconfig()[0]
             s = f"Connected on {ip}"
             print(s)
@@ -65,13 +65,13 @@ async def connect_wifi():
             led.value(0)
             return ip
 
-        s = "Connection failed; retrying in 5 seconds"
+        s = f"Connection failed (status = {wlan.status()}); retrying in 5 seconds"
         print(s)
         write_log(s)
         led.value(0)
         await asyncio.sleep(5)
 
-    s = f"WiFi connection failed; status = {wlan.status()}"
+    s = f"WiFi connection failed; final status = {wlan.status()}"
     print(s)
     write_log(s)
     for _ in range(5):
