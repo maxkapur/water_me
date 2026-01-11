@@ -40,15 +40,11 @@ col_types = {
     "second": int,
 }
 
-# TODO: Add a direct link to this URL
-
-# http://localhost:8001/data/-/query?sql=select%0D%0A++rowid%2C%0D%0A++pin%2C%0D%0A++raw_value%2C%0D%0A++scaled_value%2C%0D%0A++year%2C%0D%0A++month%2C%0D%0A++mday%2C%0D%0A++hour%2C%0D%0A++minute%2C%0D%0A++second%2C%0D%0A++datetime%0D%0Afrom%0D%0A++data%0D%0Awhere%0D%0A++datetime+%3E%3D+DATE%28%27now%27%2C+%27-14+days%27%29%3B&_plot-mark=%7B%22mark%22%3A%22line-y%22%2C%22options%22%3A%7B%22x%22%3A%22datetime%22%2C%22y%22%3A%22scaled_value%22%2C%22tip%22%3Atrue%7D%7D
-
 
 def main():
     options = get_options()
     _db = fresh_db(options)
-    webbrowser.open("http://localhost:8001")
+    webbrowser.open("http://localhost:8001/" + options.view.lstrip("/"))
     subprocess.run(
         [
             sys.executable,
@@ -79,6 +75,12 @@ def get_options():
         help="Exclude records from before this year from the database (typically measurements with inaccurate timestamps due to NTP issues)",
         type=int,
         default=2024,
+    )
+    parser.add_argument(
+        "--view",
+        help="Path to open in web browser",
+        type=str,
+        default="/recent/",
     )
 
     return parser.parse_args()
