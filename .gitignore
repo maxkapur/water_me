@@ -1,3 +1,4 @@
+datasette_app/data.db
 credentials.py
 microdot.py
 

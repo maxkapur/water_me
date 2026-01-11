@@ -12,6 +12,8 @@
 """Script to pull latest CSV into a SQLite database and open with Datasette."""
 
 import csv
+import subprocess
+import sys
 import time
 import webbrowser
 from argparse import ArgumentParser
@@ -19,12 +21,12 @@ from datetime import datetime
 from io import StringIO
 from pathlib import Path
 
-import datasette.cli
 import requests
 import rich.status
 from sqlite_utils import Database
 
-db_path = Path(__file__).parent / "data.db"
+app_path = Path(__file__).parent / "datasette_app"
+db_path = Path(__file__).parent / "datasette_app" / "data.db"
 
 col_types = {
     "pin": str,
@@ -47,7 +49,17 @@ def main():
     options = get_options()
     _db = fresh_db(options)
     webbrowser.open("http://localhost:8001")
-    datasette.cli.serve([str(db_path)])  # TODO: settings={"max_returned_rows": 2000}
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "datasette",
+            str(app_path),
+            "--setting",
+            "max_returned_rows",
+            "2000",
+        ]
+    )
 
 
 def get_options():
